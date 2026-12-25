@@ -1,15 +1,21 @@
+import { spawn } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import type { ExtensionAPI } from '@oh-my-pi/pi-coding-agent'
+
+const usage = '/export-range [--no-open] [文件.md]'
 
 export default function (pi: ExtensionAPI) {
   pi.registerCommand('export-range', {
-    description: '选择当前分支的起止消息，导出为 Markdown：/export-range [文件.md]',
+    description: `选择当前分支的起止消息，导出为 Markdown 并打开所在目录：${usage}`,
     async handler(args, ctx) {
       if (!ctx.hasUI) throw Error('/export-range 需要交互界面')
-      const path = args.trim().replace(/^"(.*)"$/, '$1')
-      if (path && !/\.md$/i.test(path)) {
-        ctx.ui.notify('用法：/export-range [文件.md]', 'warning')
+      const input = args.trim()
+      const noOpen = /^--no-open(?:\s+|$)/.exec(input)
+      const target = noOpen ? input.slice(noOpen[0].length) : input
+      const path = target.replace(/^"(.*)"$/, '$1')
+      if (target.startsWith('--') || (path && !/\.md$/i.test(path))) {
+        ctx.ui.notify(`用法：${usage}`, 'warning')
         return
       }
 
@@ -50,6 +56,24 @@ export default function (pi: ExtensionAPI) {
       } catch (error) {
         const reason = (error as NodeJS.ErrnoException).code === 'EEXIST' ? `文件已存在：${file}` : String(error)
         ctx.ui.notify(`导出失败：${reason}`, 'error')
+        return
+      }
+      if (noOpen) return
+
+      const opener = process.platform === 'win32' ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open'
+      const warn = (reason: string) => ctx.ui.notify(`已导出，但无法打开所在目录：${reason}`, 'warning')
+      try {
+        const child = spawn(opener, [dirname(file)], { stdio: 'ignore', detached: true })
+        child.once('error', error => warn(error.message))
+        // Windows Explorer can return 1 after successfully handing off to the desktop.
+        if (process.platform !== 'win32') {
+          child.once('exit', code => {
+            if (code !== 0) warn(`${opener} 退出码 ${code}`)
+          })
+        }
+        child.unref()
+      } catch (error) {
+        warn(String(error))
       }
     },
   })
