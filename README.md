@@ -21,7 +21,8 @@ bun run install.ts
 
 | 命令 | 用途 |
 | --- | --- |
-| `/gcommit` | 根据本会话的变更生成英文提交信息，仅提交到本地 |
+| `/gcommit` | 默认由 `smol` 生成英文提交信息，仅提交到本地 |
+| `/gcommit --model slow --push` | 本次用 `slow` 生成提交信息，提交后确认推送 |
 | `/gcommit --preview` | 先查看差异和完整提交信息，确认后才提交 |
 | `/gcommit -m "fix: handle empty files"` | 使用指定信息，不翻译、不改写 |
 | `/gcommit --push` | 提交成功后确认并推送到当前分支的上游 |
@@ -39,6 +40,7 @@ bun run install.ts
 
 ```json
 {
+  "model": "smol",
   "language": "English",
   "conventionalCommits": true,
   "autoPush": false,
@@ -47,7 +49,9 @@ bun run install.ts
 }
 ```
 
-`messagePrompt` 用于补充写作要求，例如 `"Keep the subject under 72 characters"`。`-m` 优先于语言和风格设置。`autoPush` 控制默认是否推送，`confirmBeforePush` 控制推送前是否另行确认。
+模型优先级：`--model` > 配置文件的 `model` > `smol`。支持 omp `eval` 的 `completion` 模型选择器：`smol`、`slow`、`default`、已标记的模型（如 `m1`）和已配置的角色（如 `@writer`）。不直接接受 `provider/model`。只有提交信息生成使用该模型，主 Agent 仍负责选择变更、确认、提交和推送，不切换会话模型。生成失败时停止提交。
+
+`messagePrompt` 用于补充写作要求，例如 `"Keep the subject under 72 characters"`。指定 `-m` 时跳过模型生成，原样使用提交信息。`autoPush` 控制默认是否推送，`confirmBeforePush` 控制推送前是否另行确认。
 
 ## 查看差异
 
