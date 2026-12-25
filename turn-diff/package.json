@@ -1,0 +1,7 @@
+{
+  "name": "turn-diff",
+  "private": true,
+  "type": "module",
+  "omp": { "extensions": ["./index.ts"] },
+  "dependencies": { "diff": "10.0.1" }
+}

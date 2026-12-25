@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "turn-diff",
+      "dependencies": {
+        "diff": "10.0.1",
+      },
+    },
+  },
+  "packages": {
+    "diff": ["diff@10.0.1", "https://mirrors.tencent.com/npm/diff/-/diff-10.0.1.tgz", {}, "sha512-fWUzbsVHDNoW/++dd0s3nrRiidk2uU12VJYV+km5D1KrDmYeBytG2aNcdHQqB/M2dHGBtrKAV2/sFVCvk1392w=="],
+  }
+}
