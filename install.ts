@@ -35,4 +35,5 @@ async function install(name: string) {
 mkdirSync(extensions, { recursive: true })
 await install('turn-diff')
 await install('smart-commit')
-console.log('重启 omp 后输入 /diff 或 /gcommit --help。')
+await install('export-range')
+console.log('重启 omp 后输入 /diff、/gcommit --help 或 /export-range。')

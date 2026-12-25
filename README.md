@@ -4,6 +4,7 @@
 
 - **turn-diff**：每轮对话结束后显示文件变更及增删行数。比较工具调用前后的快照，不依赖 Git。
 - **smart-commit**：按当前会话的变更归属提交代码，默认生成英文 Conventional Commits 提交信息，可预览、修订或推送。
+- **export-range**：交互选择当前分支的起止消息，将对话文本导出为 Markdown。
 
 ## 一键安装
 
@@ -13,9 +14,15 @@
 bun run install.ts
 ```
 
-脚本按锁文件安装依赖，将 `turn-diff.js` 和 `smart-commit.js` 打包到 `~/.omp/agent/extensions/`。如设置了 `PI_CODING_AGENT_DIR` 或 `PI_CONFIG_DIR`，脚本按该顺序优先使用对应目录。安装后重启 omp，输入 `/diff` 或 `/gcommit --help`。
+脚本按锁文件安装依赖，将 `turn-diff.js`、`smart-commit.js` 和 `export-range.js` 打包到 `~/.omp/agent/extensions/`。如设置了 `PI_CODING_AGENT_DIR` 或 `PI_CONFIG_DIR`，脚本按该顺序优先使用对应目录。安装后重启 omp，输入 `/diff`、`/gcommit --help` 或 `/export-range`。
 
 更新时拉取最新代码并重新运行安装命令。卸载时删除对应的 `.js` 文件，再重启 omp。卸载不删除历史快照或配置。
+
+## 导出部分对话
+
+运行 `/export-range`，按编号、角色和文本预览依次选择起始和结束消息。两端都包含，选同一条可单独导出；任一步按 Esc 取消。默认在工作目录生成 `omp-时间戳-起始编号-结束编号.md`，也可用 `/export-range "讨论记录.md"` 指定路径。目标目录须已存在，不覆盖已有文件。
+
+仅对当前分支的用户和助手非空文本编号并导出，保留原文，不包含图片、思考块、工具调用和工具结果。文本不会自动脱敏，分享前请检查。
 
 ## 智能提交
 
