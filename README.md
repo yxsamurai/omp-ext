@@ -1,6 +1,9 @@
 # omp-ext
 
-[Oh My Pi](https://github.com/can1357/oh-my-pi) 扩展集。目前包含 **turn-diff**：每轮对话结束后，在终端显示本轮新增、修改和删除的文件及行数。它比较工具调用前后的文件快照，不依赖 Git，也不会把此前已有的修改算进本轮。
+[Oh My Pi](https://github.com/can1357/oh-my-pi) 扩展集：
+
+- **turn-diff**：每轮对话结束后显示文件变更及增删行数。比较工具调用前后的快照，不依赖 Git。
+- **smart-commit**：按当前会话的变更归属提交代码，默认生成英文 Conventional Commits 提交信息，可预览、修订或推送。
 
 ## 一键安装
 
@@ -10,9 +13,41 @@
 bun run install.ts
 ```
 
-脚本按锁文件安装依赖，将扩展打包到 `~/.omp/agent/extensions/turn-diff.js`。如设置了 `PI_CODING_AGENT_DIR` 或 `PI_CONFIG_DIR`，脚本按该顺序优先使用对应目录。安装后重启 omp，输入 `/diff`；还没有记录时会显示「本会话暂无文件变更」。
+脚本按锁文件安装依赖，将 `turn-diff.js` 和 `smart-commit.js` 打包到 `~/.omp/agent/extensions/`。如设置了 `PI_CODING_AGENT_DIR` 或 `PI_CONFIG_DIR`，脚本按该顺序优先使用对应目录。安装后重启 omp，输入 `/diff` 或 `/gcommit --help`。
 
-更新时拉取最新代码并重新运行安装命令。卸载时删除安装脚本输出的 `turn-diff.js`，再重启 omp。卸载不删除历史快照。
+更新时拉取最新代码并重新运行安装命令。卸载时删除对应的 `.js` 文件，再重启 omp。卸载不删除历史快照或配置。
+
+## 智能提交
+
+| 命令 | 用途 |
+| --- | --- |
+| `/gcommit` | 根据本会话的变更生成英文提交信息，仅提交到本地 |
+| `/gcommit --preview` | 先查看差异和完整提交信息，确认后才提交 |
+| `/gcommit -m "fix: handle empty files"` | 使用指定信息，不翻译、不改写 |
+| `/gcommit --push` | 提交成功后确认并推送到当前分支的上游 |
+| `/gcommit -m "修复空文件处理" --preview --push` | 自定义提交信息，分别确认提交和推送 |
+| `/gcommit --amend -m "fix: preserve empty files"` | 修订最近一次提交，可只修改提交信息 |
+| `/gcommit --no-push` | 本次禁用配置中的自动推送 |
+
+`/gcommit` 会启动一次 Agent 对话，不直接执行 Git。需要支持 `eval` 的 `commit` 接口和 `ask` 工具的 omp。扩展解析参数并将操作要求交给 Agent；变更归属、预览确认和推送由 Agent 执行，不是 Git 钩子强制限制。提交范围为本会话主代理及其子代理的变更，不是整个暂存区。提交信息会出现在会话中。
+
+推送需要已配置上游分支，可能同时发布此前未推送的提交。取消或推送失败时保留本地提交。`--amend` 会改写提交，已推送的提交修订后可能无法快进推送；命令不要求强推。
+
+### 可选配置
+
+在 `~/.omp/agent/smart-commit.json`（与 `extensions/` 同级）写入需要覆盖的字段。每次调用都会重新读取。默认值：
+
+```json
+{
+  "language": "English",
+  "conventionalCommits": true,
+  "autoPush": false,
+  "confirmBeforePush": true,
+  "messagePrompt": ""
+}
+```
+
+`messagePrompt` 用于补充写作要求，例如 `"Keep the subject under 72 characters"`。`-m` 优先于语言和风格设置。`autoPush` 控制默认是否推送，`confirmBeforePush` 控制推送前是否另行确认。
 
 ## 查看差异
 
